@@ -1,12 +1,27 @@
 # Stripe & Shopify 2026 Form 1099-K & Payout Fee Reconciliation Kit (MIT)
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![MCP Server](https://img.shields.io/badge/MCP-Streamable%20HTTP-blue.svg)](https://apify.com/jintao/stripe-shopify-1099k-reconciler-mcp)
+[![Apify Store](https://img.shields.io/badge/Apify%20Store-Try%20Pre--Filled%20Demo-00A88F.svg)](https://apify.com/jintao/stripe-shopify-1099k-reconciler-mcp)
+[![Pricing](https://img.shields.io/badge/Pricing-%240.01%E2%80%93%240.015%2Fcall%20PPE-orange.svg)](https://apify.com/jintao/stripe-shopify-1099k-reconciler-mcp)
+
 Deterministic **sample Stripe & Shopify Payout CSVs**, **2026 Federal & US State Form 1099-K threshold cheatsheet**, and a **zero-dependency Python 3 CLI** (`scripts/quick_1099k_threshold_check.py`) for SaaS founders, Shopify merchants, ecommerce bookkeepers, and AI finance agents (Cursor, Claude Desktop, n8n).
 
-> Need full automated **Stripe Balance Transactions & Shopify Payout CSV** reconciliation (up to 2,500 rows), overlap deduplication, **hidden payment fee / `$15` dispute / sunk refund fee audits**, and **CWE-1236-safe QuickBooks Online / Xero / Wave / 1099-K Bridge CSV exports**?
-> Connect to the hosted Pay-Per-Event Apify Cloud Actor & Streamable HTTP MCP Server:
+> **1-Click Pre-Filled Cloud Tryout (Zero Setup):** Open **[Stripe & Shopify 2026 1099-K Reconciler MCP on Apify Store](https://apify.com/jintao/stripe-shopify-1099k-reconciler-mcp)** and click **Start** — a pre-filled Stripe Balance CSV reconciles gross 1099-K volume vs. `$430.10` bank payout, deduplicates overlap rows, and flags hidden international/FX & `$15` dispute fees in ~3 seconds.
 >
 > - **Apify Store**: https://apify.com/jintao/stripe-shopify-1099k-reconciler-mcp
 > - **Streamable HTTP MCP Endpoint**: `https://jintao--stripe-shopify-1099k-reconciler-mcp.apify.actor/mcp`
+
+## Free Local MIT Kit vs. Hosted Apify Cloud MCP (Pricing Comparison)
+
+| Capability | Free Local MIT Kit (This Repo) | Hosted Apify Cloud MCP (Pay-Per-Event) |
+| :--- | :---: | :---: |
+| **Sample Stripe & Shopify CSVs + 2026 State Threshold Table** | Included (MIT) | Built-in Pre-Filled Demo |
+| **Federal & State 1099-K Trigger Screener CLI** | Included (`quick_1099k_threshold_check.py`) | Included in Full Reconciliation |
+| **Multi-Month Stripe/Shopify Payout Reconciliation (Up to 2,500 Rows)** | — | **Automated (`$0.015/run`)** |
+| **Hidden Fee / Intl FX / `$15` Dispute / Sunk Refund Fee Audit** | Basic Ratio | **Line-by-Line Leakage Report (`$0.01/call`)** |
+| **CWE-1236-Safe QuickBooks / Xero / Wave / 1099-K Bridge CSVs** | — | **Automated (`$0.01/export`)** |
+| **Monthly Subscription Fee** | `$0` | **`$0/mo` (Strict Pay-Per-Event; invalid inputs never charged)** |
 
 ---
 
@@ -107,6 +122,12 @@ Connect directly to the hosted Apify Cloud MCP server (`$0.01–$0.015/call`, ze
 - **Tools**: `reconcile_1099k_payout_csv`, `audit_payment_fee_leakage`, `export_1099k_bookkeeping_csv`
 
 ---
+
+## Companion 2026–2027 Tax, Bookkeeping & Ops MCP Suite (All Pay-Per-Event Active)
+
+- **Etsy CSV & IRS Schedule C Reconciler MCP**: [Apify Store](https://apify.com/jintao/etsy-csv-schedule-c-reconciler-mcp) | [MIT Starter Kit](https://github.com/jintao818/etsy-schedule-c-2026-reconciler-kit)
+- **US SaaS Sales Tax Nexus & 2027 CA SB 122 MCP**: [Apify Store](https://apify.com/jintao/us-saas-sales-tax-nexus-mcp) | [MIT Starter Kit](https://github.com/jintao818/us-saas-sales-tax-2027-ca-sb122-kit)
+- **2027 AI API & SaaS Sunset Auditor MCP**: [Apify Store](https://apify.com/jintao/api-sunset-2027-auditor-mcp) | [MIT n8n Templates](https://github.com/jintao818/n8n-2027-api-sunset-auditor)
 
 ## License & Disclaimer
 
