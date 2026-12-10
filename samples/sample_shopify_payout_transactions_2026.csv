@@ -1,0 +1,9 @@
+Transaction Date,Type,Order,Card Brand,Card Source,Payout Status,Payout Date,Available On,Amount,Fee,Net,Currency
+2026-04-01 09:10:00 -0500,charge,#1042,visa,online,paid,2026-04-03,2026-04-03,180.00,5.52,174.48,USD
+2026-04-01 11:20:00 -0500,charge,#1043,american_express,online,paid,2026-04-03,2026-04-03,320.00,13.10,306.90,USD
+2026-04-01 13:05:00 -0500,charge,#1044,mastercard,online,paid,2026-04-03,2026-04-03,150.00,4.65,145.35,USD
+2026-04-02 15:00:00 -0500,refund,#1042,visa,online,paid,2026-04-03,2026-04-03,-30.00,0.00,-30.00,USD
+2026-04-02 16:00:00 -0500,dispute,#1043,american_express,online,paid,2026-04-03,2026-04-03,-80.00,15.00,-95.00,USD
+2026-04-02 17:00:00 -0500,shipping_label,#1042,,,paid,2026-04-03,2026-04-03,-8.40,0.00,-8.40,USD
+2026-04-02 18:00:00 -0500,marketplace_sales_tax,#1042,,,paid,2026-04-03,2026-04-03,-14.40,0.00,-14.40,USD
+2026-04-03 08:00:00 -0500,payout,,,,paid,2026-04-03,2026-04-03,-478.93,0.00,-478.93,USD

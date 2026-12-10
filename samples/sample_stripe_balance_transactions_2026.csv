@@ -1,0 +1,10 @@
+id,Type,Source,Amount,Fee,Net,Currency,Created (UTC),Available On (UTC),Description,Reporting Category
+txn_202601,charge,ch_202601,250.00,7.55,242.45,usd,2026-03-01 10:15:00,2026-03-03 00:00:00,Pro Annual Plan - Domestic Visa,charge
+txn_202601,charge,ch_202601,250.00,7.55,242.45,usd,2026-03-01 10:15:00,2026-03-03 00:00:00,Pro Annual Plan - Domestic Visa,charge
+txn_202602,charge,ch_202602,400.00,19.90,380.10,usd,2026-03-02 14:20:00,2026-03-04 00:00:00,International Corporate Card + FX Conversion,charge
+txn_202603,charge,ch_202603,5.00,0.45,4.55,usd,2026-03-03 09:05:00,2026-03-05 00:00:00,Micro Add-on Pack,charge
+txn_202604,refund,re_202604,-50.00,0.00,-50.00,usd,2026-03-04 11:30:00,2026-03-04 11:30:00,Partial Refund for ch_202601,refund
+txn_202605,dispute,dp_202605,-120.00,15.00,-135.00,usd,2026-03-05 16:45:00,2026-03-05 16:45:00,Chargeback Dispute + $15 Dispute Fee,dispute
+txn_202606,stripe_fee,fee_202606,-12.00,0.00,-12.00,usd,2026-03-06 00:00:00,2026-03-06 00:00:00,Stripe Billing & Radar Monthly Usage Fee,fee
+txn_202607,reserve_transaction,res_202607,-20.00,0.00,-20.00,usd,2026-03-06 12:00:00,2026-03-20 00:00:00,Rolling Reserve Hold,reserve
+txn_202608,payout,po_202608,-410.10,0.00,-410.10,usd,2026-03-07 08:00:00,2026-03-07 08:00:00,STRIPE PAYOUT TO CHECKING ****4821,payout
