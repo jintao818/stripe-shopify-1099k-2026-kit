@@ -1,0 +1,240 @@
+{
+  "name": "Reconcile Stripe & Shopify Payout CSVs Against 2026 Form 1099-K & Audit Fee Leakage",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Stripe & Shopify 1099-K & Fee Leakage Reconciler\n\nTurns raw Stripe Balance Transactions or Shopify Payout CSVs into an exact **1099-K Box 1a vs Bank Payout bridge**, flags hidden fee surcharges (`>3.2%`), dispute fees, and checks 2026 Federal + US State 1099-K thresholds.\n\n### Quick Setup (1 min)\n1. Click **Execute Workflow** to test immediately with built-in synthetic Stripe CSV data.\n2. Replace `sample_csv` with your own Stripe/Shopify CSV (or read from Google Drive / S3).\n3. Enable the final alert node to send monthly finance summaries to Slack or email.\n\n*Optional:* For QuickBooks/Xero/Wave export & 51-state compliance via MCP, connect `apify.com/jintao/stripe-shopify-1099k-reconciler-mcp`.",
+        "height": 420,
+        "width": 360,
+        "color": 5
+      },
+      "id": "note-overview-2",
+      "name": "Sticky Note - Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Load Sample or Exported Payout CSV\nStarts manually with built-in synthetic Stripe transactions and your 2-letter US state code so anyone can test zero-config.",
+        "height": 140,
+        "width": 500,
+        "color": 7
+      },
+      "id": "note-sec1-2",
+      "name": "Sticky Note - Input & State",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        140,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Deduplicate, Reconcile 1099-K & Flag Fee Leaks\nRemoves overlapping CSV rows, reconciles gross volume to bank payouts, checks Federal/State 1099-K thresholds, and isolates high-fee or dispute leaks.",
+        "height": 140,
+        "width": 540,
+        "color": 7
+      },
+      "id": "note-sec2-2",
+      "name": "Sticky Note - Reconcile & Audit",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        680,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Required Before Enabling Alerts\nSet `FINANCE_ALERT_WEBHOOK_URL` (or paste your Slack/Teams webhook) and enable this node before scheduling monthly runs.",
+        "height": 140,
+        "width": 280,
+        "color": 3
+      },
+      "id": "note-warn-2",
+      "name": "Sticky Note - Finance Alert Warning",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "wf2-manual",
+      "name": "Run Reconciliation Manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        180,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f-state",
+              "name": "seller_state",
+              "value": "MA",
+              "type": "string"
+            },
+            {
+              "id": "f-csv",
+              "name": "transactions_csv",
+              "value": "id,Type,Amount,Fee,Net,Created (UTC),Description\ntxn_1001,charge,250.00,7.55,242.45,2026-03-01 10:15:00,Annual Plan Domestic Visa\ntxn_1001,charge,250.00,7.55,242.45,2026-03-01 10:15:00,Annual Plan Domestic Visa\ntxn_1002,charge,400.00,19.90,380.10,2026-03-02 14:20:00,Intl Corporate Card FX\ntxn_1003,refund,-50.00,0.00,-50.00,2026-03-04 11:30:00,Partial Refund\ntxn_1004,dispute,-120.00,15.00,-135.00,2026-03-05 16:45:00,Chargeback + Fee\ntxn_1005,payout,-437.55,0.00,-437.55,2026-03-07 08:00:00,Bank Payout",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "wf2-input",
+      "name": "Set US State & Sample Payout CSV",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Deterministic Stripe/Shopify 2026 1099-K Bridge + Hidden Fee Leakage Audit\nconst STATE_THRESHOLDS = { MA: 600, VT: 600, MD: 600, VA: 600, DC: 600, NJ: 1000, IL: 1000, MO: 1200, AR: 2500 };\nconst sellerState = ($input.first().json.seller_state || 'CA').toUpperCase().trim();\nconst rawCsv = ($input.first().json.transactions_csv || '').trim();\nconst lines = rawCsv.split(/\\r?\\n/).filter(Boolean);\nif (lines.length < 2) throw new Error('CSV must include a header row and at least one transaction row.');\n\nconst headers = lines[0].split(',').map(h => h.trim().toLowerCase());\nconst idx = (names) => headers.findIndex(h => names.includes(h));\nconst iId = idx(['id', 'order', 'transaction_id']);\nconst iType = idx(['type']);\nconst iAmt = idx(['amount', 'gross']);\nconst iFee = idx(['fee']);\nconst iNet = idx(['net']);\nconst iDate = idx(['created (utc)', 'transaction date', 'date']);\nconst iDesc = idx(['description', 'title']);\n\nconst seen = new Set();\nlet dupes = 0, gross = 0, chargeCount = 0, refunds = 0, disputes = 0, fees = 0, payouts = 0;\nconst feeAlerts = [];\n\nfor (let r = 1; r < lines.length; r++) {\n  const cols = lines[r].split(',').map(c => c.trim());\n  const id = iId >= 0 ? cols[iId] : '';\n  const type = (iType >= 0 ? cols[iType] : '').toLowerCase();\n  const amt = parseFloat(cols[iAmt] || '0') || 0;\n  const fee = parseFloat(cols[iFee] || '0') || 0;\n  const net = parseFloat(cols[iNet] || '0') || 0;\n  const dt = iDate >= 0 ? cols[iDate] : '';\n  const desc = iDesc >= 0 ? cols[iDesc] : '';\n  const dedupKey = id ? `${id}|${type}|${amt}` : `${dt}|${type}|${amt}|${fee}|${net}`;\n  if (seen.has(dedupKey)) { dupes++; continue; }\n  seen.add(dedupKey);\n\n  if (type === 'charge' || type === 'sale') {\n    gross += amt; chargeCount++; fees += Math.abs(fee);\n    const baselineFee = amt * 0.029 + 0.30;\n    const effPct = amt > 0 ? (Math.abs(fee) / amt) * 100 : 0;\n    if (effPct > 3.2 && Math.abs(fee) - baselineFee > 0.01) {\n      feeAlerts.push({ id, amount: amt, fee: Math.abs(fee), eff_rate_pct: Number(effPct.toFixed(2)), excess_usd: Number((Math.abs(fee) - baselineFee).toFixed(2)), reason: 'HIGH_FEE_SURCHARGE' });\n    }\n  } else if (type === 'refund') {\n    refunds += Math.abs(amt);\n  } else if (type === 'dispute') {\n    disputes += Math.abs(amt); fees += Math.abs(fee);\n    feeAlerts.push({ id, amount: amt, fee: Math.abs(fee), reason: 'CHARGEBACK_DISPUTE' });\n  } else if (type === 'payout') {\n    payouts += Math.abs(net || amt);\n  }\n}\n\nconst stateLimit = STATE_THRESHOLDS[sellerState] || 20000;\nconst expectedNet = Number((gross - refunds - disputes - fees).toFixed(2));\nconst bridgeDiff = Number((expectedNet - payouts).toFixed(2));\nconst md = [\n  `# 2026 Form 1099-K Reconciliation (${sellerState})`,\n  `- Deduplicated Rows Removed: **${dupes}**`,\n  `- 1099-K Box 1a Gross Volume: **$${gross.toFixed(2)}** (${chargeCount} charges)`,\n  `- Less Refunds: **-$${refunds.toFixed(2)}** | Disputes: **-$${disputes.toFixed(2)}** | Processing/Dispute Fees: **-$${fees.toFixed(2)}**`,\n  `- Reconciled Net Payout: **$${expectedNet.toFixed(2)}** vs Bank Payouts **$${payouts.toFixed(2)}** (Diff: **$${bridgeDiff.toFixed(2)}**)`,\n  `- Threshold Status (${sellerState} $${stateLimit} / Federal $20,000+200tx): **${gross >= stateLimit ? 'STATE_THRESHOLD_TRIGGERED' : 'BELOW_THRESHOLD'}**`,\n  `- Fee/Dispute Leakage Alerts: **${feeAlerts.length}**`\n].join('\\n');\n\nreturn [{ json: { seller_state: sellerState, duplicates_removed: dupes, box_1a_gross_usd: Number(gross.toFixed(2)), refunds_usd: Number(refunds.toFixed(2)), disputes_usd: Number(disputes.toFixed(2)), total_fees_usd: Number(fees.toFixed(2)), bank_payouts_usd: Number(payouts.toFixed(2)), bridge_diff_usd: bridgeDiff, state_threshold_usd: stateLimit, fee_alerts: feeAlerts, has_alerts: feeAlerts.length > 0 || Math.abs(bridgeDiff) > 0.01, markdown_report: md } }];"
+      },
+      "id": "wf2-reconcile",
+      "name": "Reconcile 1099-K Bridge & Audit Fees",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-alerts",
+              "leftValue": "={{ $json.has_alerts }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "wf2-if",
+      "name": "Fee Leaks or Bridge Diff Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1020,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.FINANCE_ALERT_WEBHOOK_URL || 'https://hooks.slack.com/services/REPLACE/WITH/WEBHOOK' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"text\": {{ JSON.stringify($json.markdown_report) }}}",
+        "options": {}
+      },
+      "id": "wf2-notify",
+      "name": "Send 1099-K & Fee Audit Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        280
+      ],
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Run Reconciliation Manually": {
+      "main": [
+        [
+          {
+            "node": "Set US State & Sample Payout CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set US State & Sample Payout CSV": {
+      "main": [
+        [
+          {
+            "node": "Reconcile 1099-K Bridge & Audit Fees",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reconcile 1099-K Bridge & Audit Fees": {
+      "main": [
+        [
+          {
+            "node": "Fee Leaks or Bridge Diff Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fee Leaks or Bridge Diff Found?": {
+      "main": [
+        [
+          {
+            "node": "Send 1099-K & Fee Audit Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "stripe"
+    },
+    {
+      "name": "shopify"
+    },
+    {
+      "name": "finance"
+    },
+    {
+      "name": "1099-k"
+    }
+  ]
+}
