@@ -12,6 +12,15 @@ Deterministic **sample Stripe & Shopify Payout CSVs**, **2026 Federal & US State
 > - **Apify Store**: https://apify.com/jintao/stripe-shopify-1099k-reconciler-mcp
 > - **Streamable HTTP MCP Endpoint**: `https://jintao--stripe-shopify-1099k-reconciler-mcp.apify.actor/mcp`
 
+
+## Zero-Config 1-Click Cloud Demo (Field #1 Pre-Filled CSV)
+
+| Path | Setup | What Runs Immediately | Cost | Direct Link |
+| :--- | :---: | :--- | :---: | :--- |
+| **1-Click Pre-Filled Demo (Apify Store)** | **0 sec** | **Field #1** ships pre-filled with an 8-row Stripe CSV — hit **Start** for instant 1099-K Box 1a vs. bank payout reconciliation + `$15` dispute/FX leakage report | **~$0.035/run** (covered ~140x by Apify's free `$5/mo` credit) | [Run Pre-Filled 1099-K Demo](https://apify.com/jintao/stripe-shopify-1099k-reconciler-mcp?utm_source=github&utm_medium=readme&utm_campaign=zero_config_sync) |
+| **Full Production Batch / Standby MCP** | **Paste CSV or `/mcp`** | Up to 2,500 rows/run, QuickBooks/Xero/Wave CWE-1236-safe CSV export, Claude/Cursor/n8n Standby MCP | **$0.01–$0.015/call** (Pay-Per-Event) | [Connect Standby MCP](https://apify.com/jintao/stripe-shopify-1099k-reconciler-mcp?utm_source=github&utm_medium=readme&utm_campaign=zero_config_sync) |
+| **2027 API Sunset & Stack Audit Pack** | **Zero upload** | Offline 201-rule 2027 API & billing deprecation scanner + migration CLI | **$29 one-time** | [Get $29 Audit Pack on itch.io](https://jintaoauto.itch.io/api-sunset-2027-migration-pack?utm_source=github&utm_medium=readme&utm_campaign=zero_config_sync) |
+
 ## Free Local MIT Kit vs. Hosted Apify Cloud MCP (Pricing Comparison)
 
 | Capability | Free Local MIT Kit (This Repo) | Hosted Apify Cloud MCP (Pay-Per-Event) |
