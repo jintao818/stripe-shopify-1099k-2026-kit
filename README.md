@@ -1,5 +1,8 @@
 # Stripe & Shopify 2026 Form 1099-K & Payout Fee Reconciliation Kit (MIT)
 
+> **Diagnostic-First Positioning (Free Threshold Check -> Paid Full Remediation & Automation):** Use this MIT kit and the pre-filled 8-row Apify demo to surface 1099-K gaps and hidden dispute/FX fee leakage immediately. Unlock complete multi-entity remediation, offline 2027 API/billing sunset tooling (**$29**), or **48h async Stripe/Shopify -> QuickBooks/n8n reconciliation setup ($149, zero calls)** via [itch.io ($29 Pack)](https://jintaoauto.itch.io/api-sunset-2027-migration-pack?utm_source=github&utm_medium=readme&utm_campaign=diagnostic_paywall) or [Contra ($149 Async)](https://contra.com/w/w_wa_m1lqs6cs?utm_source=github&utm_medium=readme&utm_campaign=diagnostic_paywall).
+
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![MCP Server](https://img.shields.io/badge/MCP-Streamable%20HTTP-blue.svg)](https://apify.com/jintao/stripe-shopify-1099k-reconciler-mcp)
 [![Apify Store](https://img.shields.io/badge/Apify%20Store-Try%20Pre--Filled%20Demo-00A88F.svg)](https://apify.com/jintao/stripe-shopify-1099k-reconciler-mcp)
